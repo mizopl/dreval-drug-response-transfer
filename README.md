@@ -8,14 +8,32 @@ This companion repository provides browsable summaries and technical documentati
 
 All full prediction CSV bundles, JSON certificates, and standalone zero-dependency verifiers (`verify-it-yourself/verify.py`) are hosted directly in the four `V3R1T4S` Pull Requests listed below.
 
+### In Plain Language
+
+Pre-clinical cancer drug screens test hundreds of compounds against lab-grown cell lines, hoping to predict which drug will shrink an unseen tumor or work on a new chemical scaffold. Yet when models trained on one lab screen (`CTRPv2`) are tested on unseen drugs, unseen tissues, another lab's assay (`GDSC2`), or primary patient leukemia cells (`BeatAML2`) and xenografts (`PDX_Bruna`), standard accuracy metrics (`R²_norm`) often plunge below zero — making even biologically informative predictors look worse than guessing simple averages.
+
+This study asks two practical questions: **how much genuine biological ranking signal transfers across chemical space and into patient tissues when evaluated under a strict pre-registered Air-Gap**, and **why does uncalibrated `R²_norm` collapse across labs?** By standardizing each sample's gene expression strictly against itself (`van der Waerden` rank-normal map, zero test-cohort leakage) and separating biological drug-by-cell residuals from plate concentration-window shifts, we show positive unseen-drug (`LDO`) and unseen-tissue (`LTO`) transfer on `CTRPv2` and isolate the exact assay-offset penalty driving cross-study/ex-vivo `R²_norm` collapse. **Scope & Limitations First:** Distant chemical scaffolds (`Tanimoto <= 0.50`) drop near zero (`R²_norm ≈ +0.002`), and uncalibrated all-drug `R²_norm` on external assays remains offset-dominated unless plate concentration windows or additive assay shifts are accounted for (`PRs #835–#837, #984` open `Tier B`).
+
+- **Central File (`Start Here`):** [`submissions/dreval-exvivo-beataml2-pdx-transfer/README.md`](./submissions/dreval-exvivo-beataml2-pdx-transfer/README.md) — full ex-vivo transfer writeup, pre-registration lock (`SHA-256: 5c9295e1...`), and label-free assay-shift decomposition across `BeatAML2` and `PDX_Bruna`.
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./PROOFER-graph-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="./PROOFER-graph.png">
-    <img alt="PROOFER v19 Obsidian Knowledge & Decision Graph Constellation (Dark & Light Mode Adaptive)" src="./PROOFER-graph.png" width="760">
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/we_star_constellation_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/we_star_constellation_light.svg">
+    <img alt="DrEval constellation and central file submissions/dreval-exvivo-beataml2-pdx-transfer/README.md" src="./assets/we_star_constellation_light.svg" width="560">
   </picture>
   <br>
-  <sub><em><b>Figure 0:</b> Live <code>PROOFER v19</code> knowledge &amp; decision graph in Obsidian (<a href="./PROOFER-graph-dark.png">Dark</a> · <a href="./PROOFER-graph.png">Light</a> · <a href="https://github.com/mizopl/we-star"><code>mizopl/we-star</code></a>): ingested <code>V3R1T4S</code> problem cluster on the right, core meta-laws &amp; domain hubs in the center, and working notes / observations in the outer crescent.</em></sub>
+  <sub><b>Knowledge Constellation &amp; Central File:</b> <code>submissions/dreval-exvivo-beataml2-pdx-transfer/README.md</code> pinpointed inside the 4,078-node <code>we*</code> research galaxy (<a href="./assets/we_star_constellation_dark.svg">dark</a> · <a href="./assets/we_star_constellation_light.svg">light</a>).</sub>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/we_star_tree_teaser_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./assets/we_star_tree_teaser_light.svg">
+    <img alt="DrEval ex-vivo transfer reasoning-tree branch close-up" src="./assets/we_star_tree_teaser_light.svg" width="860">
+  </picture>
+  <br>
+  <sub><b>Epistemic Bet-Tree Branch (Excerpt):</b> close-up of our air-gapped <code>DrEval ExVivo Transfer</code> reasoning bough — pre-registered validation steps locked before touching external patient cohorts (<a href="./assets/we_star_tree_teaser_dark.svg">dark</a> · <a href="./assets/we_star_tree_teaser_light.svg">light</a>).</sub>
 </p>
 
 ---
