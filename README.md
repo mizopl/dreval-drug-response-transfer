@@ -60,3 +60,26 @@ Each folder contains `README.md`, `HOW_WE_FOUND_IT.md`, `RUN_IT_YOURSELF.md`, `n
 Thanks to **[Pliny (`@elder-plinius`)](https://github.com/elder-plinius)** for maintaining **[`elder-plinius/V3R1T4S`](https://github.com/elder-plinius/V3R1T4S)**, and to the **DrEval / `drevalpy` authors** (J. Bernett, P. Iversen, M. List, D. B. Blumenthal, K. Baum, *et al.*, *Nature Communications* 2026, [doi:10.1038/s41467-026-69813-8](https://doi.org/10.1038/s41467-026-69813-8); [dr-eval.github.io](https://dr-eval.github.io/); Zenodo [`10.5281/zenodo.17294726`](https://doi.org/10.5281/zenodo.17294726)).
 
 Independent computational benchmark note: [`github.com/mizopl/we-star`](https://github.com/mizopl/we-star)
+
+<table>
+  <tr>
+    <td align="center" width="38%">
+      <a href="./assets/we_star_constellation_dark.svg">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/we_star_constellation_dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="./assets/we_star_constellation_light.svg">
+          <img alt="Obsidian vault constellation" src="./assets/we_star_constellation_light.svg" width="200">
+        </picture>
+      </a>
+    </td>
+    <td align="center" width="62%">
+      <a href="./assets/we_star_tree_teaser_dark.svg">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="./assets/we_star_tree_teaser_dark.svg">
+          <source media="(prefers-color-scheme: light)" srcset="./assets/we_star_tree_teaser_light.svg">
+          <img alt="we-star reasoning-tree excerpt" src="./assets/we_star_tree_teaser_light.svg" width="380">
+        </picture>
+      </a>
+    </td>
+  </tr>
+</table>
