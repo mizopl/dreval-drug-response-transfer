@@ -127,41 +127,20 @@ Separating this assay-offset penalty from biological ranking shows:
 
 ---
 
-## 4. Wall-Clock Execution Time & How `we*` Operational Laws Worked
+## 4. Methodological Safeguards & Design Summary
 
-### A. Wall-Clock Execution Time (`3 Hours 10 Minutes` on a Single 16 GB Apple M1 Laptop)
-
-The entire study — from setting up a clean `drevalpy==1.6.0` virtual environment and verifying Zenodo archives to opening all four verified Pull Requests on `elder-plinius/V3R1T4S` — ran locally on a single consumer laptop (`Apple M1`, `16 GB RAM`) on **October 29, 2026** between **`15:09:52 UTC`** and **`18:19:49 UTC`** (**`3 hours 10 minutes`** total wall-clock time):
-
-| Stage | UTC Window (`2026-10-29`) | Duration | Micro-Bet | Work Completed |
-| :--- | :--- | :--- | :--- | :--- |
-| **Stage 0 & 1 (Environment & Verifier Audit)** | `15:09:52` – `15:26:00` | `16 min` | `L-DEBP-001` (`p=0.65` $\to$ `1`) | Clean `.venv` (`drevalpy==1.6.0`), MD5 & SHA-256 verification of Zenodo `23159774` archives, and bit-exact (`diff = 0.00e+00`) reproduction of `drevalpy`'s `_normalize_metrics_by_mean_effects`. |
-| **Stage 2 (Air-Gapped `CTRPv2` Inner CV & Lock)** | `15:26:00` – `16:54:12` | `1 hr 28 min` | `L-DEBP-002` (`p=0.65` $\to$ `1`) | Designed `SchurBilinearExVivoDRP` strictly on `CTRPv2` (`LCO`, `LTO`, `LDO`), verified single-row inductive invariance (`max_diff = 0.0`), and froze `preregistration_lock.json` (`SHA-256 = 5c9295e157e5...`). |
-| **Stage 3 (One-Shot External Evaluation & `p3` Analysis)** | `17:01:23` – `17:15:00` | `14 min` | `L-DEBP-003` (`p=0.58` $\to$ `1`) | Unlocked `BeatAML2`, `PDX_Bruna`, and `GDSC2` for one-shot evaluation of the frozen Stage 2 model and derived the 4-factor `p3` transfer-gap decomposition. |
-| **Stage 4 (Baselines, 500 Nulls, Tanimoto & PRs `#834–#837`)** | `17:15:00` – `18:19:49` | `1 hr 05 min` | `L-DEBP-004` (`p=0.82` $\to$ `1`) | Ran same-environment `CTRPv2` baselines (`RF`, `GB`, `MultiOmicsNN`, `NaiveMean`), Morgan Tanimoto analog stratification, `500` permutation null controls (`500/500` beaten), `kit/check_run.py` + `github_zero_trust_gate.py`, and opened PRs `#834–#837`. |
-| **Total** | **`15:09:52` – `18:19:49 UTC`** | **`3 hr 10 min`** | **`4 / 4` wins (`Brier = 0.113`)** | **1 Full Win (`#837`) + 3 Partial Wins (`#834`, `#835`, `#836`)** |
-
-### B. How the `we*` (`PROOFER v19` / `CLSS`) Operational Laws Shaped the Run
-
-Rather than unconstrained trial-and-error over test datasets, the `we*` governance shell enforced specific technical constraints at each step:
-
-1. **Pre-Registration & Air-Gap Guardrail (`CLSS-E8`):**
-   - In multi-dataset ML benchmarks, the largest risk of false discovery is tuning preprocessing or shrinkage weights after seeing external test performance. The shell enforced a hard Air-Gap during `Stage 2`: external response files (`BeatAML2`, `PDX_Bruna`, `GDSC2`) were never opened until `preregistration_lock.json` (`SHA-256 = 5c9295e157e58376...`) was written, and a background watchdog verified `0` external file reads on every cycle.
-2. **Boundary Seam / Residual Coupling (`Op-M1`) & Empirical-Bayes Shrinkage:**
-   - Instead of predicting raw viability $y_{c,d}$ end-to-end (where deep neural networks overfit cell-line growth rate and lose to `NaiveMeanEffectsPredictor` on `LDO` and `LTO`), `Op-M1` separated the problem into the known additive boundary ($n_{c,d} = \mu_0 + a_c + b_d$) and the biological interaction residual $R_{c,d} = y_{c,d} - n_{c,d}$, coupled via an empirical-Bayes shrinkage gate that attenuates out-of-support predictions back toward $n_{c,d}$.
-3. **Inside-Out Inductive Invariance (`Op-M3`):**
-   - Cohort-level feature standardization across test samples introduces transductive leakage and breaks under single-patient ex-vivo deployment. `Op-M3` required strictly sample-internal gene standardization (within-sample van der Waerden rank-normal quantile mapping + PROGENy pathway aggregation), verified by testing that predicting a single test row in isolation matches batch prediction to `0.0` floating-point difference (`single_row_inductive_max_diff = 0.0`).
-4. **Multi-View Chemical Kernel Lifting (`Op-M2`):**
-   - For Leave-Drug-Out (`LDO`), representing a drug by a single fingerprint family degrades when test scaffolds lack close structural analogs. Lifting the chemical kernel into a convex combination of 2048-bit Morgan Tanimoto similarity, ChemBERTa pretrained embeddings, and MolGNet graph embeddings kept $R^2_{\text{norm}}$ positive even for distant scaffolds ($T_{\max} \le 0.70$: `+0.04113` / `+0.05700`).
-5. **Multi-Axis Error Decomposition (`Op-M5`) & Calibration Discipline (`M1` / `M4`):**
-   - Every stage was preceded by an ex-ante probability bet (`L-DEBP-001` through `L-DEBP-004`, capped at $p \le 0.65$ during exploration per `M4`, resolving at `4/4` wins with `Mean Brier = 0.113`). When `Stage 3` revealed negative raw uncalibrated $R^2_{\text{norm}}$ on full `BeatAML2`, `PDX_Bruna`, and `GDSC2` alongside strongly positive within-drug and shared-drug correlations, `Op-M5` decomposed the residual sum of squares into four orthogonal terms (unshared drug extrapolation, within-sample platform standardization, slope scaling $\beta$, and the uncentered-vs-centered assay offset $\Delta_{\text{assay}}$), pinpointing the exact algebraic mechanism of the cross-study $R^2_{\text{norm}}$ drop rather than masking it.
+1. **Two-Stage Air-Gap Evaluation:** External response matrices (`BeatAML2`, `PDX_Bruna`, `GDSC2`) were held untouched until `SchurBilinearExVivoDRP` hyperparameters and preprocessing were frozen on `CTRPv2` inner 10-fold CV.
+2. **Additive Residualization & Empirical-Bayes Shrinkage:** Separating the additive mean-effects baseline ($n_{c,d} = \mu_0 + a_c + b_d$) from the biological interaction residual ($R_{c,d} = y_{c,d} - n_{c,d}$) with empirical-Bayes shrinkage attenuates out-of-support predictions back toward $n_{c,d}$.
+3. **Sample-Internal Inductive Standardization:** Within-sample van der Waerden rank-normal gene standardization plus PROGENy pathway aggregation avoids transductive cohort leakage (`single_row_inductive_max_diff = 0.0`).
+4. **Multi-View Chemical Kernel:** Combining 2048-bit Morgan Tanimoto similarity, ChemBERTa embeddings, and MolGNet graph embeddings retains positive `LDO` $R^2_{\text{norm}}$ on distant scaffolds ($T_{\max} \le 0.70$), while dropping near zero for $T_{\max} \le 0.50$.
+5. **Cross-Study `p3` Transfer-Gap Decomposition:** Decomposing external residual sum of squares into assay concentration-window offset, drug-overlap prior, slope scaling, and expression-platform shift explains why `drevalpy`'s uncentered-vs-centered $R^2_{\text{norm}}$ turns negative even when within-drug correlations remain positive. Note: on `GDSC2` (`#835`), raw MSE (`6.381`) trails the live leaderboard (`5.092`), and on `LDO` (`#837`), across-split dispersion (`+0.060 ± 0.069`) exceeds the mean; main enduring value is the `p3` algebraic decomposition.
 
 ---
 
 ## Acknowledgments
 
-We thank **Pliny (`@elder-plinius`)** for creating and maintaining **[`elder-plinius/V3R1T4S`](https://github.com/elder-plinius/V3R1T4S)**, and the **DrEval / `drevalpy` team** (Judith Bernett, Pascal Iversen, David B. Blumenthal, Katharina Baum, Markus List, *et al.*) for building and open-sourcing the DrEval benchmark suite and Zenodo data archive.
+We thank **Pliny (`@elder-plinius`)** for maintaining **[`elder-plinius/V3R1T4S`](https://github.com/elder-plinius/V3R1T4S)**, and the **DrEval / `drevalpy` team** (Judith Bernett, Pascal Iversen, David B. Blumenthal, Katharina Baum, Markus List, *et al.*) for open-sourcing the DrEval benchmark suite and Zenodo data archive.
 
 ---
 
-*PS. `we*` = me + agentic systems (powered by Gemini Argon) we\* create — [`github.com/mizopl/we-star`](https://github.com/mizopl/we-star)*
+*Independent computational benchmark note — [`github.com/mizopl/we-star`](https://github.com/mizopl/we-star)*
